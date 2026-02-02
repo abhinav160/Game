@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine?</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- SCREEN 1: INTRO (Hey Love) -->
+    <div id="intro-screen" class="screen full-screen flex-center active">
+        <h1 id="intro-anim-text" class="intro-text-anim">Hey Love ❤️</h1>
+        <h2 id="intro-sub-text" class="title" style="font-size: 2rem; opacity: 0;">Will you be my Valentine?</h2>
+        <div class="flex-row" id="intro-buttons" style="opacity: 0;">
+            <button onclick="goToDress()" class="btn btn-green">Yes 💖</button>
+            <button id="no-btn" onclick="handleNo()" class="btn btn-red">No 😢</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: DRESS PREVIEW -->
+    <div id="dress-screen" class="screen full-screen flex-center">
+        <h2 class="title">First, let's pick your outfit...</h2>
+        <div class="card" style="width: 300px; height: 400px; margin-bottom: 2rem; pointer-events: none;">
+            <img src="images/dress/Red%20Satin%20Dress.jpg" alt="Outfit Preview">
+        </div>
+        <button onclick="goToWheel()" class="btn btn-gradient">Let's Roll! 🎲</button>
+    </div>
+
+    <!-- SCREEN 3: WHEEL -->
+    <div id="wheel-screen" class="screen full-screen flex-center">
+        <h2 class="title">Let Fate Decide...</h2>
+        <div class="wheel-wrapper">
+            <div class="wheel-pointer"></div>
+            <canvas id="wheel-canvas" width="600" height="600" style="width: 100%; height: 100%;"></canvas>
+        </div>
+        <button id="spin-btn-1" onclick="spinWheel()" class="btn btn-gradient">SPIN!</button>
+    </div>
+
+    <!-- MODAL -->
+    <div id="result-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="title" style="margin-bottom: 0.5rem; font-size: 2.5rem;">Oh wow... 😮</h2>
+            <div
+                style="width: 180px; height: 250px; margin: 1rem auto; overflow: hidden; border-radius: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                <img id="result-img" src="" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <p class="text-lg">Oh no! You just costed me...</p>
+            <p id="result-price"
+                style="font-size: 2.5rem; font-weight: 700; color: var(--primary-dark); margin: 0.5rem 0;">₹0</p>
+            <button onclick="goToFlowers()" class="btn btn-gradient">Okay, Flowers Next 🌹</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 4: FLOWER SELECTION -->
+    <div id="flower-screen" class="screen full-screen flex-center">
+        <h2 class="title">Pick a Bouquet 💐</h2>
+        <div id="flower-grid" class="grid-container grid-5">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- SCREEN 4.5: DATE ACTIVITY WHEEL -->
+    <div id="date-screen" class="screen full-screen flex-center">
+        <h2 class="title">What's the Plan? ✨</h2>
+        <div class="wheel-wrapper">
+            <div class="wheel-pointer"></div>
+            <canvas id="date-canvas" width="600" height="600" style="width: 100%; height: 100%;"></canvas>
+        </div>
+        <button id="spin-btn-2" onclick="spinDateWheel()" class="btn btn-gradient">SPIN FOR DESTINY!</button>
+        <!-- Result Box -->
+        <div id="date-result" class="hidden flex-center"
+            style="position: absolute; bottom: 10%; width: 100%; z-index: 60; background: rgba(255,255,255,0.9); padding: 2rem; backdrop-filter: blur(10px);">
+            <p class="text-lg">Tonight, we are going for:</p>
+            <h3 id="date-text" class="title" style="color: var(--primary); margin-bottom: 2rem;">...</h3>
+            <button onclick="goToReady()" class="btn btn-green">I'm Ready! 😍</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 5: READY CHECK -->
+    <div id="ready-screen" class="screen full-screen flex-center">
+        <h2 class="title title-xl">Are you ready?</h2>
+        <button onclick="goToPlace()" class="btn btn-green" style="font-size: 2rem; padding: 1.5rem 3rem;">YES!
+            😍</button>
+    </div>
+
+    <!-- SCREEN 6: LOCATION (Simplified) -->
+    <div id="place-screen" class="screen full-screen flex-center">
+        <h2 class="title">Checking Locations...</h2>
+        <div class="flex-center" style="margin-bottom: 2rem;">
+            <p class="text-lg" style="margin-bottom: 1rem;">Searching for best spots...</p>
+            <div style="font-size: 3rem;">📍</div>
+        </div>
+        <button onclick="goToPrank()" class="btn btn-gray">Not in Dehradun? 🌍</button>
+    </div>
+
+    <!-- SCREEN 7: PRANK -->
+    <div id="prank-screen" class="screen full-screen flex-center">
+        <h2 class="title" style="color: var(--text-main);">Better luck next year! 😜</h2>
+        <p class="text-lg" style="margin-bottom: 2rem;">Just kidding... I am broke anyways 😅</p>
+        <button onclick="startHeartbreak()" class="btn btn-gradient">Open Surprise 🎁</button>
+    </div>
+
+    <!-- SCREEN 7.5: HEARTBREAK (DRAMA) -->
+    <div id="heartbreak-screen" class="screen full-screen flex-center" style="background: black; z-index: 200;">
+        <h1 id="hb-text-1" class="title title-xl" style="color: white; opacity: 0; font-style: normal;">What if you said
+            no...?</h1>
+        <h1 id="hb-text-2" class="title title-xl"
+            style="color: white; opacity: 0; position: absolute; font-style: normal;">Good thing you didn't.</h1>
+    </div>
+
+    <!-- SCREEN 8: LOVE -->
+    <div id="love-screen" class="screen full-screen flex-center">
+        <h1 class="title title-xl" style="color: var(--primary); text-shadow: 0 4px 10px rgba(0,0,0,0.1);">I LOVE YOU!
+            ❤️</h1>
+        <div class="intro-img" style="width: 300px; height: 300px; border-radius: 20px; border: none;">
+            <img src="https://media.tenor.com/gUiu1zyxfzYAAAAi/bear-kiss-bear-kisses.gif" alt="Kiss">
+        </div>
+        <p class="text-lg" style="margin-top: 2rem; font-weight: bold; color: var(--text-header);">My Forever Valentine
+            🌹</p>
+        <div class="signature">Your Abhinav</div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        // Using objects to store preloaded images
+        const DRESSES = [
+            { id: 0, path: 'images/dress/Red%20Satin%20Dress.jpg', price: 5500, imgObj: null },
+            { id: 1, path: 'images/dress/SHEIN.jpg', price: 3200, imgObj: null },
+            { id: 2, path: 'images/dress/download%20(2).jpg', price: 8900, imgObj: null },
+            { id: 3, path: 'images/dress/download%20(3).jpg', price: 4500, imgObj: null },
+            { id: 4, path: 'images/dress/download%20(4).jpg', price: 6000, imgObj: null }
+        ];
+
+        const FLOWERS = [
+            { id: 0, path: 'images/flowers/Juliet%20Garden%20Rose.jpg', name: 'Roses' },
+            { id: 1, path: 'images/flowers/Sunflowers.jpg', name: 'Sunflowers' },
+            { id: 2, path: 'images/flowers/download%20(2).jpg', name: 'Lilies' },
+            { id: 3, path: 'images/flowers/download%20(3).jpg', name: 'Orchids' },
+            { id: 4, path: 'images/flowers/%F0%9F%A7%A1.jpg', name: 'Love' } // Encoded Emoji
+        ];
+
+        let state = { noCount: 0 };
+
+        // --- ASSET PRELOADER ---
+        function preloadImages() {
+            DRESSES.forEach(item => {
+                const img = new Image();
+                img.src = item.path;
+                item.imgObj = img; // Store for wheel
+            });
+            // Flowers dont need to be on wheel canvas, just grid
+        }
+        preloadImages();
+
+        // --- GSAP UTILS ---
+        function switchScreen(fromId, toId) {
+            const fro = document.getElementById(fromId);
+            const to = document.getElementById(toId);
+            gsap.to(fro, {
+                opacity: 0, y: -30, duration: 0.5,
+                onComplete: () => {
+                    fro.classList.remove('active');
+                    to.classList.add('active');
+                    gsap.fromTo(to, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" });
+                }
+            });
+        }
+
+        // --- INTRO ---
+        window.onload = () => {
+            const tl = gsap.timeline();
+            tl.to("#intro-anim-text", { opacity: 1, scale: 1.1, duration: 1, ease: "back.out" });
+            tl.to("#intro-anim-text", { scale: 1, duration: 0.5 });
+            tl.to("#intro-sub-text", { opacity: 1, y: 10, duration: 0.8 }, "-=0.2");
+            tl.to("#intro-buttons", { opacity: 1, duration: 0.5 });
+        };
+
+        const NO_TEXTS = ["No", "Please?", "Last chance!", "Really?", "Don't do it!", "💔"];
+        function handleNo() {
+            state.noCount++;
+            const noBtn = document.getElementById('no-btn');
+            const sub = document.getElementById('intro-sub-text');
+
+            gsap.fromTo(noBtn, { x: 0 }, { x: 10, duration: 0.1, repeat: 5, yoyo: true });
+            noBtn.innerText = NO_TEXTS[Math.min(state.noCount, NO_TEXTS.length - 1)];
+            sub.innerText = "Please? 🥺";
+        }
+
+        function goToDress() { switchScreen('intro-screen', 'dress-screen'); }
+        function goToWheel() {
+            switchScreen('dress-screen', 'wheel-screen');
+            setTimeout(() => drawWheel('wheel-canvas', DRESSES, wheelColors, true), 100);
+        }
+
+        // --- FLOWER ---
+        function goToFlowers() {
+            document.getElementById('result-modal').classList.remove('open');
+            populateGrid('flower-grid', FLOWERS, 'flower');
+            switchScreen('wheel-screen', 'flower-screen');
+        }
+
+        function populateGrid(elementId, items, type) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => selectFlower(item, card, container);
+                card.innerHTML = `<img src="${item.path}" onerror="this.src='https://placehold.co/400?text=Error'">`;
+                container.appendChild(card);
+            });
+        }
+
+        function selectFlower(item, cardElem, container) {
+            Array.from(container.children).forEach(c => c.classList.remove('selected'));
+            cardElem.classList.add('selected');
+            setTimeout(() => goToDateWheel(), 400);
+        }
+
+        // --- DATE WHEEL ---
+        function goToDateWheel() {
+            switchScreen('flower-screen', 'date-screen');
+            setTimeout(() => drawWheel('date-canvas', DATE_ACTIVITIES, dateColors, false), 100);
+        }
+
+        const wheelColors = ['#f8bbd0', '#fce4ec', '#fccde2', '#f48fb1', '#f06292'];
+        const dateColors = ['#880e4f', '#c2185b', '#e91e63', '#d81b60'];
+
+        const DATE_ACTIVITIES = [
+            { text: "Coffee Date ☕" },
+            { text: "Movie Night 🍿" },
+            { text: "Long Walk 🚶" },
+            { text: "Surprise ✨" }
+        ];
+
+        function drawWheel(canvasId, items, colors, isImageWheel) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const radius = cx - 10;
+            const count = items.length;
+            const slice = (2 * Math.PI) / count;
+
+            ctx.clearRect(0, 0, 600, 600);
+
+            items.forEach((item, i) => {
+                const angle = i * slice - Math.PI / 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, angle, angle + slice);
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.fill();
+                ctx.strokeStyle = "#fff";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(angle + slice / 2);
+                ctx.translate(radius * 0.65, 0);
+                ctx.rotate(Math.PI / 2);
+
+                if (isImageWheel && item.imgObj) {
+                    // Use preloaded image object
+                    try {
+                        ctx.save();
+                        ctx.beginPath(); ctx.arc(0, 0, 30, 0, 2 * Math.PI); ctx.clip();
+                        ctx.drawImage(item.imgObj, -30, -30, 60, 60);
+                        ctx.restore();
+                    } catch (e) { }
+                } else if (!isImageWheel) {
+                    ctx.font = "bold 28px 'Segoe UI Emoji'";
+                    ctx.fillStyle = "white";
+                    ctx.textAlign = "center";
+                    ctx.fillText(item.text.split(' ').pop(), 0, 10);
+                }
+                ctx.restore();
+            });
+            // Pin
+            ctx.beginPath(); ctx.arc(cx, cy, 10, 0, 2 * Math.PI); ctx.fillStyle = "white"; ctx.fill();
+        }
+
+        function spinWheel() {
+            const canvas = document.getElementById('wheel-canvas');
+            const rotations = 360 * 6 + Math.random() * 360;
+            gsap.to(canvas, {
+                rotation: rotations, duration: 4, ease: "power4.out",
+                onComplete: showResult
+            });
+        }
+
+        function spinDateWheel() {
+            const canvas = document.getElementById('date-canvas');
+            const rotations = 360 * 6 + Math.random() * 360;
+            gsap.to(canvas, {
+                rotation: rotations, duration: 4, ease: "power4.out",
+                onComplete: () => {
+                    const rand = DATE_ACTIVITIES[Math.floor(Math.random() * DATE_ACTIVITIES.length)];
+                    const resBox = document.getElementById('date-result');
+                    document.getElementById('date-text').innerText = rand.text;
+                    resBox.style.display = 'flex';
+                    resBox.classList.remove('hidden');
+                    gsap.from(resBox, { opacity: 0, scale: 0.8 });
+                }
+            });
+        }
+
+        function showResult() {
+            const rand = DRESSES[Math.floor(Math.random() * DRESSES.length)];
+            document.getElementById('result-img').src = rand.path;
+            document.getElementById('result-price').innerText = "₹" + rand.price.toLocaleString();
+            document.getElementById('result-modal').classList.add('open');
+            gsap.from('.modal-content', { scale: 0.8, duration: 0.3, ease: "back.out" });
+        }
+
+        function goToReady() { switchScreen('date-screen', 'ready-screen'); }
+        function goToPlace() { switchScreen('ready-screen', 'place-screen'); }
+        function goToPrank() { switchScreen('place-screen', 'prank-screen'); }
+
+        function startHeartbreak() {
+            switchScreen('prank-screen', 'heartbreak-screen');
+            const t1 = gsap.timeline();
+            t1.to('#hb-text-1', { opacity: 1, duration: 2, ease: "power2.inOut" })
+                .to('#hb-text-1', { opacity: 1, duration: 2 })
+                .to('#hb-text-1', { opacity: 0, duration: 1 })
+                .to('#hb-text-2', { opacity: 1, duration: 1.5 })
+                .to('#hb-text-2', { opacity: 1, duration: 3 })
+                .call(() => switchScreen('heartbreak-screen', 'love-screen'));
+        }
+
+        // --- PARTICLES ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const particles = [];
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = -10;
+                this.size = Math.random() * 10 + 5;
+                this.speed = Math.random() * 1 + 0.5;
+                this.text = ["❤️", "✨"][Math.floor(Math.random() * 2)];
+                this.opacity = Math.random() * 0.5 + 0.3;
+            }
+            update() {
+                this.y += this.speed;
+                if (this.y > canvas.height) this.y = -10;
+            }
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                ctx.font = this.size + "px Arial";
+                ctx.fillText(this.text, this.x, this.y);
+                ctx.globalAlpha = 1;
+            }
+        }
+        for (let i = 0; i < 40; i++) particles.push(new Particle());
+        function animateBg() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+    </script>
+</body>
+
+</html>

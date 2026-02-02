@@ -1,0 +1,327 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap');
+
+:root {
+    /* Elegant Palette */
+    --bg-gradient-start: #fdfbf7;
+    /* Cream/Paper */
+    --bg-gradient-end: #fae3e8;
+    /* Soft Rose */
+
+    --primary: #c2185b;
+    /* Deep Pink */
+    --primary-dark: #880e4f;
+    /* Burgundy */
+    --accent: #d4af37;
+    /* Gold */
+
+    --text-main: #4a4a4a;
+    --text-header: #880e4f;
+
+    --btn-gradient: linear-gradient(135deg, #d81b60, #880e4f);
+    --btn-green: #2e7d32;
+    /* Forest Green */
+    --btn-red: #c62828;
+    /* Brick Red */
+
+    --font-header: 'Playfair Display', serif;
+    --font-body: 'Lato', sans-serif;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(to bottom, var(--bg-gradient-start), var(--bg-gradient-end));
+    font-family: var(--font-body);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    color: var(--text-main);
+}
+
+/* Utilities */
+.hidden {
+    display: none !important;
+}
+
+.flex-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.flex-row {
+    display: flex;
+    flex-direction: row;
+    gap: 1.5rem;
+    align-items: center;
+    justify-content: center;
+}
+
+.full-screen {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.full-screen.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* Typography */
+.title {
+    font-family: var(--font-header);
+    font-size: 3.5rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    color: var(--text-header);
+    font-style: italic;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.title-xl {
+    font-size: 5rem;
+}
+
+.text-lg {
+    font-size: 1.5rem;
+    font-weight: 300;
+}
+
+.signature {
+    font-family: var(--font-header);
+    font-size: 1.2rem;
+    margin-top: 3rem;
+    color: var(--text-main);
+    opacity: 0.8;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* Elements */
+.btn {
+    font-family: var(--font-body);
+    font-weight: 700;
+    padding: 14px 40px;
+    border-radius: 4px;
+    /* More elegant, less pill */
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    background: var(--btn-gradient);
+    position: relative;
+    overflow: hidden;
+    z-index: 50;
+    /* Ensure clickable */
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-green {
+    background: var(--btn-green);
+}
+
+.btn-red {
+    background: var(--btn-red);
+}
+
+.btn-gray {
+    background: #546e7a;
+}
+
+/* Grids */
+.grid-container {
+    display: grid;
+    gap: 2rem;
+    width: 100%;
+    max-width: 1000px;
+    padding: 2rem;
+    grid-template-columns: repeat(2, 1fr);
+    align-items: center;
+    justify-items: center;
+}
+
+.grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.grid-5 {
+    grid-template-columns: repeat(5, 1fr);
+    width: 95%;
+    max-width: 1200px;
+}
+
+@media (max-width: 768px) {
+
+    .grid-4,
+    .grid-5 {
+        grid-template-columns: repeat(2, 1fr);
+        overflow-y: auto;
+        max-height: 60vh;
+    }
+}
+
+.card {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    width: 100%;
+    aspect-ratio: 1/1.2;
+}
+
+.card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+.card.selected {
+    border: 2px solid var(--accent);
+    transform: scale(1.05);
+}
+
+.card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.card-title {
+    padding: 15px;
+    text-align: center;
+    font-family: var(--font-header);
+    font-weight: bold;
+}
+
+/* Intro Specific */
+.intro-text-anim {
+    font-size: 6rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 2rem;
+    opacity: 0;
+    /* JS handles fade in */
+}
+
+/* Wheel */
+.wheel-wrapper {
+    position: relative;
+    width: 350px;
+    height: 350px;
+    margin-bottom: 2rem;
+    border-radius: 50%;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+}
+
+.wheel-pointer {
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-top: 40px solid var(--primary-dark);
+    filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.2));
+    z-index: 20;
+}
+
+/* Modal */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.modal-overlay.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.modal-content {
+    background: #fff;
+    padding: 3rem;
+    border-radius: 2px;
+    text-align: center;
+    width: 90%;
+    max-width: 450px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    border-top: 5px solid var(--primary);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.fade-in {
+    animation: fadeIn 1s ease-out;
+}
+
+/* Mobile Tweaks */
+@media (max-width: 600px) {
+    .title {
+        font-size: 2.5rem;
+    }
+
+    .title-xl {
+        font-size: 4rem;
+    }
+
+    .intro-text-anim {
+        font-size: 4rem;
+    }
+
+    .grid-container {
+        gap: 1rem;
+        padding: 1rem;
+    }
+
+    .wheel-wrapper {
+        width: 280px;
+        height: 280px;
+    }
+
+    .grid-5 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
